@@ -4,6 +4,8 @@ mkdir -p proj/app/src/main/java/com/glassfy/funk proj/app/src/main/assets out
 cp Glassfy.html proj/app/src/main/assets/
 cp MainActivity.java MusicService.java proj/app/src/main/java/com/glassfy/funk/
 cp AndroidManifest.xml proj/app/src/main/
+mkdir -p proj/app/src/main/res/mipmap-xxxhdpi
+cp icon.png proj/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
 cd proj
 cat > settings.gradle <<'X'
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
