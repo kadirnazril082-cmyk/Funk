@@ -128,8 +128,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .npn{font-size:1.6rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .npa{color:var(--t2)}
 #np .ps{margin-top:4px}
-.npcn{width:100%;justify-content:space-between;margin:4px 0 auto}
+.npcn{width:100%;justify-content:space-between;margin:4px 0 0}
 .npcn .pp{width:72px;height:72px}.npcn .pp svg{width:30px;height:30px}.npcn .ib svg{width:26px;height:26px}
+.npx2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:auto}
+.npx2 button{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:99px;border:1px solid var(--rg);background:var(--hv);color:var(--t);font-weight:700;font-size:.85rem}
+.npx2 button.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent}
+.npx2 svg{width:16px;height:16px}
 .pi [data-act=npopen]{cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
@@ -177,6 +181,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 <div class="npt"><div class="meta"><div class="npn" id="npt"></div><div class="npa" id="npa"></div></div><button class="ib" id="nplk" data-act="plike" aria-label="Suka"></button></div>
 <div class="ps"><span id="tc3">0:00</span><input type="range" id="sk3" min="0" max="1000" value="0" aria-label="Posisi lagu"><span id="td3">0:00</span></div>
 <div class="pcn npcn"><button class="ib" id="rp3" data-act="rp" aria-label="Ulang"></button><button class="ib" id="bp3" data-act="pv" aria-label="Sebelumnya"></button><button class="pp" id="pp3" data-act="tog" aria-label="Putar"></button><button class="ib" id="bn3" data-act="nx" aria-label="Berikutnya"></button><button class="ib" id="sh3" data-act="sh" aria-label="Acak"></button></div>
+<div class="npx2"><button id="spd" data-act="spd" aria-label="Kecepatan">1x</button></div>
 </div></div>
 <div class="mw" id="mw"><div id="md" style="display:contents"></div></div>
 <script>
@@ -264,12 +269,12 @@ const closeM=()=>{$('#mw').classList.remove('show');ed=null};
 $('#mw').onclick=e=>{if(e.target.id==='mw')closeM()};
 const dur=f=>new Promise(r=>{const x=new Audio(),u=URL.createObjectURL(f);x.preload='metadata';x.onloadedmetadata=()=>{r(x.duration);URL.revokeObjectURL(u)};x.onerror=()=>{r(0);URL.revokeObjectURL(u)};x.src=u});
 function form(s){ed=s?s.id:null;modal(`<h2>${s?'Edit lagu':'Unggah lagu'}</h2>${s?'':`<label class="drop"><input type="file" id="fa" accept="audio/*" multiple hidden><span id="fan">Pilih file audio (boleh lebih dari satu)</span></label>`}<input type="text" id="ft" placeholder="Judul lagu" value="${s?esc(s.title):''}"><input type="text" id="far" placeholder="Nama artis" value="${s?esc(s.artist):''}"><label class="drop"><input type="file" id="fc" accept="image/*" hidden><span id="fcn">Foto sampul (opsional)</span></label><div id="er"></div><div class="acts"><button class="btn" data-act="close">Batal</button><button class="btn pri" data-act="save">Simpan</button></div>`)}
-document.addEventListener('change',e=>{if(e.target.id==='fa'){const f=e.target.files;$('#fan').textContent=f.length?f.length+' file dipilih':'Pilih file audio';if(f.length===1)$('#ft').value=f[0].name.replace(/\.[^.]+$/,'')}if(e.target.id==='fc')$('#fcn').textContent=e.target.files[0]?e.target.files[0].name:'Foto sampul (opsional)'});
+document.addEventListener('change',e=>{if(e.target.id==='fa'){const f=e.target.files;$('#fan').textContent=f.length?f.length+' file dipilih':'Pilih file audio';if(f.length===1){$('#ft').value=f[0].name.replace(/\.[^.]+$/,'');tags(f[0]).then(g=>{if(g.title)$('#ft').value=g.title;if(g.artist&&!$('#far').value)$('#far').value=g.artist})}}if(e.target.id==='fc')$('#fcn').textContent=e.target.files[0]?e.target.files[0].name:'Foto sampul (opsional)'});
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#ls').innerHTML=listH();mark()}});
 async function save(){const fs=[...($('#fa')?$('#fa').files:[])],cf=$('#fc').files[0],t=$('#ft').value.trim(),ar=$('#far').value.trim()||'Artis tidak diketahui';
 if(ed){const s=songs.find(x=>x.id===ed);s.title=t||s.title;s.artist=ar;if(cf){s.cover=cf;if(urls['c'+s.id])URL.revokeObjectURL(urls['c'+s.id]);delete urls['c'+s.id]}await put('songs',s)}
 else{if(!fs.length){$('#er').textContent='Pilih minimal satu file audio.';return}
-for(const f of fs){const s={id:uid(),title:fs.length===1&&t?t:f.name.replace(/\.[^.]+$/,''),artist:ar,audio:f,cover:cf||null,dur:await dur(f),liked:false,at:Date.now()};songs.unshift(s);await put('songs',s)}}
+for(const f of fs){const tg=await tags(f);const s={id:uid(),title:fs.length===1&&t?t:(tg.title||f.name.replace(/\.[^.]+$/,'')),artist:$('#far').value.trim()||tg.artist||'Artis tidak diketahui',audio:f,cover:cf||tg.cover||null,dur:await dur(f),liked:false,at:Date.now()};songs.unshift(s);await put('songs',s)}}
 npid=null;{const c=songs.find(x=>x.id===cur);if(c){delete urls['g'+c.id];setMeta(c);nativeSync()}}closeM();render();renderPlayer()}
 const nameM=(h,act,v='')=>modal(`<h2>${h}</h2><input type="text" id="pn" maxlength="40" placeholder="Nama playlist" value="${esc(v)}"><div class="acts"><button class="btn" data-act="close">Batal</button><button class="btn pri" data-act="${act}">Simpan</button></div>`);
 const addM=sid=>{pend=sid;modal(`<h2>Tambah ke playlist</h2>${pls.map(p=>`<button class="mi" data-act="tgl" data-p="${p.id}" data-id="${sid}">${p.ids.includes(sid)?'✓ ':'+ '}${esc(p.name)}</button>`).join('')}<button class="mi" data-act="newpl">${I.plus}Playlist baru</button>`)};
@@ -297,6 +302,7 @@ case'openpl':view={n:'det',id};render();$('#v').scrollTop=0;break;
 case'renpl':nameM('Ganti nama','rnpl',cur_p().name);break;
 case'rnpl':{const p=cur_p();p.name=$('#pn').value.trim()||p.name;await put('pl',p);closeM();render()}break;
 case'delpl':{const p=cur_p();pls=pls.filter(x=>x.id!==p.id);await del('pl',p.id);view={n:'pls'};render()}break;
+case'spd':spi=(spi+1)%SP.length;setSpd();break;
 case'npopen':if(cur)$('#np').classList.add('show');break;
 case'npclose':$('#np').classList.remove('show');break;
 case'tog':a.paused?a.play().catch(()=>{}):a.pause();break;
@@ -306,7 +312,7 @@ case'rp':rep=(rep+1)%3;renderPlayer();break}});
 /* smooth wheel scrolling */
 {const m=$('#v');let tgt=0,run=false;m.addEventListener('wheel',e=>{if(e.ctrlKey||matchMedia('(prefers-reduced-motion:reduce)').matches)return;e.preventDefault();if(!run)tgt=m.scrollTop;tgt=Math.max(0,Math.min(m.scrollHeight-m.clientHeight,tgt+e.deltaY));if(!run){run=true;m.style.scrollBehavior='auto';(function f(){const d=tgt-m.scrollTop;if(Math.abs(d)<.5){run=false;m.style.scrollBehavior='';return}m.scrollTop+=d*.12;requestAnimationFrame(f)})()}},{passive:false})}
 /* init */
-(async()=>{try{db=await open();songs=(await tx('songs','readonly',s=>s.getAll()))||[];pls=(await tx('pl','readonly',s=>s.getAll()))||[]}catch(e){db=null}songs.sort((x,y)=>y.at-x.at);render()})();
+(async()=>{try{db=await open();songs=(await tx('songs','readonly',s=>s.getAll()))||[];pls=(await tx('pl','readonly',s=>s.getAll()))||[]}catch(e){db=null}songs.sort((x,y)=>y.at-x.at);render();resumeLast()})();
 </script>
 <script>
 /* ===== Tambahan fitur: mode gelap/terang, layar penuh, antrean, timer tidur, terakhir diputar, urutkan, mute, pintasan ===== */
@@ -390,6 +396,20 @@ return nat[k]=d.split(',')[1]}
 async function nativeSync(){if(!window.AndroidBridge)return;const s=songs.find(x=>x.id===cur);if(!s)return;const art=await nativeArt(s);try{AndroidBridge.update(s.title,s.artist,art,!a.paused,(a.currentTime||0)*1000,(a.duration||0)*1000)}catch(e){}}
 window.nativeCmd=c=>{if(c==='play')a.play();else if(c==='pause')a.pause();else if(c==='next')next();else if(c==='prev')prev();else if(c.startsWith('seek:'))a.currentTime=parseFloat(c.slice(5))};
 ['play','pause','loadedmetadata','seeked'].forEach(e=>a.addEventListener(e,nativeSync));
+
+/* ===== Fitur tambahan: kecepatan, pengatur tidur, antrean, tag ID3, lanjut terakhir ===== */
+const SP=[1,1.25,1.5,2,.75];let spi=0;
+function setSpd(){a.defaultPlaybackRate=a.playbackRate=SP[spi];$('#spd').textContent=SP[spi]+'x';$('#spd').classList.toggle('on',SP[spi]!==1)}
+async function tags(f){try{const b=new Uint8Array(await f.slice(0,Math.min(f.size,3e6)).arrayBuffer());if(b[0]!==73||b[1]!==68||b[2]!==51||b[3]<3)return{};const v=b[3],end=Math.min(10+((b[6]<<21)|(b[7]<<14)|(b[8]<<7)|b[9]),b.length);let p=10;const o={};
+const dec=(u,e)=>{try{return new TextDecoder(['iso-8859-1','utf-16','utf-16be','utf-8'][e]||'utf-8').decode(u).replace(/\0+$/,'').replace(/^\ufeff/,'')}catch(x){return''}};
+while(p+10<=end){const id=String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3]),n=v===4?((b[p+4]<<21)|(b[p+5]<<14)|(b[p+6]<<7)|b[p+7]):((b[p+4]<<24)|(b[p+5]<<16)|(b[p+6]<<8)|b[p+7]);if(!/^[A-Z0-9]{4}$/.test(id)||n<=0||p+10+n>end)break;const d=b.subarray(p+10,p+10+n);
+if(id==='TIT2')o.title=dec(d.subarray(1),d[0]);else if(id==='TPE1')o.artist=dec(d.subarray(1),d[0]);
+else if(id==='APIC'&&!o.cover){let i=1;while(d[i])i++;const mt=String.fromCharCode(...d.subarray(1,i));i+=2;const e=d[0];if(e===1||e===2){while(!(d[i]===0&&d[i+1]===0))i++;i+=2}else{while(d[i])i++;i++}o.cover=new Blob([d.subarray(i)],{type:mt.includes('/')?mt:'image/'+mt.toLowerCase()})}
+p+=10+n}return o}catch(x){return{}}}
+function saveLast(){if(!cur)return;try{localStorage.setItem('gf_last',JSON.stringify({id:cur,t:a.currentTime,q:queue}))}catch(e){}}
+a.addEventListener('pause',saveLast);setInterval(()=>{if(!a.paused)saveLast()},5000);
+function resumeLast(){try{const d=JSON.parse(localStorage.getItem('gf_last')||'null');if(!d||!songs.some(s=>s.id===d.id))return;queue=(d.q||[]).filter(id=>songs.some(s=>s.id===id));if(!queue.includes(d.id))queue=songs.map(s=>s.id);qi=queue.indexOf(d.id);load(false);a.addEventListener('loadedmetadata',()=>{if(d.t>0&&d.t<a.duration)a.currentTime=d.t},{once:true})}catch(e){}}
+setSpd();
 </script>
 </body>
 </html>
