@@ -9,6 +9,11 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
+      - name: Pakai file versi terbaru
+        run: |
+          cp "AndroidManifest (1).xml" AndroidManifest.xml
+          cp "Glassfy (6).html" Glassfy.html
+          cp "build (1).sh" build.sh
       - run: bash build.sh
       - uses: actions/upload-artifact@v4
         with: { name: Funk-apk, path: out/app-debug.apk }
